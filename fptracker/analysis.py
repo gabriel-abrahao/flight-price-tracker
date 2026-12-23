@@ -65,7 +65,7 @@ def load_options(data_dir="data"):
         latest[key] = max(latest.get(key, ""), r["run_id"])
         stops = _worst(r.get("out_n_stops"), r.get("in_n_stops"))
         minutes = _worst(r.get("out_duration_min"), r.get("in_duration_min"))
-        layover = _worst(r.get("out_layover_min"), r.get("in_layover_min"))
+        layover = _worst(*((r.get("out_layover_min") or "").split("|") + (r.get("in_layover_min") or "").split("|")))
         dep = r.get("out_departure_time") or ""
         options.append((key, r["run_id"], {
             "day": day,
