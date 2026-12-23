@@ -103,3 +103,8 @@ duckdb.sql("""
 import glob, pandas as pd
 itins = pd.concat(pd.read_csv(f) for f in glob.glob("data/tables/itineraries/**/*.csv.gz", recursive=True))
 ```
+
+## Filtered daily minimum
+
+`python -m fptracker.analysis --route BER-GIG --mode round_trip --max-stops 1 --max-hours 24` prints the
+cheapest matching price per day. `--export fares.csv` writes the file the dashboard reads.
