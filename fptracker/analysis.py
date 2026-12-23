@@ -14,6 +14,23 @@ EXPORT_COLUMNS = ["day", "dtd", "provider", "route", "trip", "mode", "price", "s
                   "layover_h", "dep_hour", "overnight", "self_transfer", "airlines", "via"]
 
 
+# Sources name airlines differently (IATA code, local name, operating subsidiary); map them to one name.
+_AIRLINES = {
+    "Air France": ("AF", "Air France HOP", "HOP!"), "KLM": ("KL", "KLM Cityhopper"),
+    "Gol": ("G3", "GOL", "Gol Transportes Aéreos"),
+    "LATAM": ("LA", "LATAM Airlines", "TAM Airlines", "LATAM Brasil", "LATAM Chile", "Latam Airlines Group",
+              "Latam Airlines Brasil", "Latam Airlines Brasil For Latam Airlines Group",
+              "Latam Airlines Brasil for Latam Airlines Group"),
+    "Lufthansa": ("LH", "Lufthansa City Airlines"), "TAP": ("TP", "Tap Air Portugal", "TAP Air Portugal"),
+    "Swiss": ("LX", "SWISS", "Swiss International Air Lines"), "British Airways": ("BA", "BA CityFlyer", "BA Cityflyer"),
+    "Azul": ("AD", "Azul Brazilian Airlines"), "Iberia": ("IB",), "ITA": ("AZ", "ITA Airways"),
+    "Eurowings": ("EW", "Eurowings Europe"), "Turkish": ("TK", "Turkish Airlines"), "United": ("UA", "United Airlines"),
+    "Copa": ("CM", "COPA", "Copa Airlines"), "Air Europa": ("UX",), "easyJet": ("U2", "easyJet Europe"),
+    "Ryanair": ("FR",), "American": ("AA",), "Air Canada": ("AC",),
+}
+_ALIAS = {alias: name for name, aliases in _AIRLINES.items() for alias in aliases}
+
+
 def _num(v):
     try:
         return float(v)
@@ -64,7 +81,7 @@ def load_options(data_dir="data"):
             "dep_hour": int(dep[11:13]) if len(dep) >= 13 and dep[11:13].isdigit() else "",
             "overnight": int((r.get("out_overnight_layover") or "").lower() in ("1", "1.0", "true")),
             "self_transfer": int((r.get("self_transfer") or "").lower() in ("1", "1.0", "true")),
-            "airlines": "|".join(sorted({a for c in (r.get("out_airlines"), r.get("in_airlines"))
+            "airlines": "|".join(sorted({_ALIAS.get(a, a) for c in (r.get("out_airlines"), r.get("in_airlines"))
                                          for a in (c or "").split("|") if a})),
             "via": r.get("out_route") or "",
         }))
